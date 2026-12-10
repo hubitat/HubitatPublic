@@ -108,33 +108,25 @@ Cached documentation remains available while the hub is offline. This allows:
 
 - **Quick Documentation** (hover, F1, or Ctrl+J/Ctrl+Q or matching keymap) on Hubitat methods and properties shows
   all overloads with description, parameters, and examples. External link opens the entry in the hub's API documentation page.
-- **Completion and resolution**: Hubitat methods and properties resolve like ordinary code instead of being marked unknown.
-- **Helper classes**: documented `hubitat.helper` classes support imports, class-name completion with auto-import,
-  static calls, inherited members, typed return values, and Quick Documentation. This includes TuyaHelper and helper
-  interfaces. Real project or library classes take precedence over catalog classes. Older catalogs omit modifiers;
-  their helper methods are available through both class and instance receivers. Explicit `isStatic` metadata is honored.
-- **Script context**: apps and drivers see their own available, built-in methods (e.g., `subscribe` in apps).
-- **Typed objects**: members are offered only when an object's type is known: Hubitat objects such as `log`,
-  `location`, and `device`, values returned by documented methods, and declared types. For event handlers, declare the
-  parameter type, for example `import com.hubitat.hub.domain.Event` and `def switchHandler(Event evt)`.
+- **Completion and resolution**: Hubitat methods and properties should resolve instead of being marked unknown, including app or driver
+context for provided methods like `subscribe`.
 - **Settings from `input`**: `input "sw", "capability.switch"` (or `input name: "sw", type: …`) makes `sw` a script
-  variable, typed when the input type makes it certain: devices (`DeviceWrapper`, or `DeviceWrapperList` with
+  variable, typed when the input type makes it unambiguous: devices (`DeviceWrapper`, or `DeviceWrapperList` with
   `multiple: true`), `bool` (Boolean), `number` (Long), `decimal` (Double), `enum`/`mode` (String, or List with
   `multiple: true`), and text types (String). Capability devices also accept that capability's commands, such as
-  `sw.on()`. Ctrl+click (Cmd+click) on `sw` goes to its `input` line. `settings.sw` has the same type and members
+  `sw.on()`. Ctrl+click (or Cmd+click) on `sw` goes to its `input` line. `settings.sw` has the same type and members
   (names built at runtime, such as `settings."${name}"`, are not typed).
-- **Map keys**: inside calls such as `input(`, `section(`, `sendEvent(`, and `httpGet(`, completion offers the documented
-  keys, with their types; required keys are marked.
+- **Named parameter calls**: inside calls such as `input`, `section, `sendEvent`, or `httpGet`, which offer named parameters,
+code completion should note required parameters and other documentation.
 - **`#include`**: `#include namespace.name` attempts to find file in project file whose `library(namespace: …, name: …)`
   matches (open a folder, or add more folders under **File | Project Structure | Modules | Add Content
-  Root**). The library's methods and `@Field` variables then resolve in the including app or driver, with completion
-  and Ctrl+click (Cmd+click). On the `#include` line, Ctrl+click opens the library, and completion offers the project's
-  libraries. A library not found in any project files is a weak warning only; the plugin will not check for or download
-  copies of library from hub, so create or update libraries yourself as needed. If multiple files declare matching library namespace
-  and name, nothing will be resolved until you choose one with **Choose file for library** (Alt+Enter, or Option+Return, on the line).
+  Root**). The library's methods and `@Field` variables then resolve in the including app or driver.
+  A library not found in any project files is a weak warning only, as you may still use libraries outside your project if they
+  are present on the hub (which the plugin will not check for or download from or create on the hub unless you upload youself).
+  If multiple files declare matching library namespace  and name, nothing will be resolved until you choose one with **Choose file for library** (Alt+Enter, or    Option+Return, on the line).
   The choice is saved in `.idea/hubitat.xml` and can be undone with **Forget chosen file for library** on the same line or by
-  deleting the entry there.
-- **Methods the hub calls** are not reported as unused: `installed`, `updated`, and `uninstalled`; `appButtonHandler` and
+  deleting the entry in this file.
+- **Built-in callback methods** (ones the hub may call) are not reported as unused: `installed`, `updated`, and `uninstalled`; `appButtonHandler` and
   `deviceDeleted` in apps; `parse`, commands of declared capabilities and `command "name"` declarations, and `initialize`
   with `capability "Initialize"` in drivers; and methods named in a string passed to a call in the same file, such as
   `runIn(60, "refresh")`, `subscribe(sw, "switch", "switchHandler")`, or `page(name: "mainPage")`.
